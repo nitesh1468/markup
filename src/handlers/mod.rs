@@ -53,6 +53,10 @@ impl ConfigHandler {
         ))))
     }
 
+    pub async fn upload_page() -> Html<&'static str> {
+        Html(include_str!("../../static/upload.html"))
+    }
+
     pub async fn get_url(State(state):State<ConfigHandler>,Path(name): Path<String>) -> Html<String> {
         match state.db.get_content(name).await {
             Ok(content) => {

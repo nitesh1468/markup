@@ -21,8 +21,10 @@ impl ConfigRouter {
 
     pub fn add_handlers(&self) -> Router {
         Router::new()
+        .route("/", get(ConfigHandler::upload_page))
         .route("/url", post(ConfigHandler::create_url))
-        .route("/urls/{name}", get(ConfigHandler::get_url)).with_state(self.handler.clone().unwrap().clone().borrow().clone())
+        .route("/urls/{name}", get(ConfigHandler::get_url))
+        .with_state(self.handler.clone().unwrap().clone().borrow().clone())
     }
 }
 

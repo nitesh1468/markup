@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markup — Upload HTML</title>
+  <style>
+    :root {
+      --green: #76B900;
+      --green-soft: #8fcc1a;
+      --green-dim: rgba(118, 185, 0, 0.14);
+      --green-glow: rgba(118, 185, 0, 0.18);
+      --bg: #121212;
+      --bg-elevated: #1a1a1a;
+      --card: rgba(30, 30, 30, 0.72);
+      --card-border: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(118, 185, 0, 0.45);
+      --text: #f5f5f5;
+      --text-secondary: #9a9a9a;
+      --text-muted: #636363;
+      --error: #f07178;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ambient::before {
+      content: "";
+      position: absolute;
+      top: -20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 900px;
+      height: 600px;
+      background: radial-gradient(ellipse, var(--green-glow) 0%, transparent 70%);
+      opacity: 0.9;
+    }
+
+    .ambient::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 40%;
+      background: linear-gradient(to top, var(--bg), transparent);
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2.5rem 1.25rem 2rem;
+      animation: fadeUp 0.7s var(--ease) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Header ── */
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      margin-bottom: 3rem;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--green);
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 24px var(--green-glow);
+    }
+
+    .brand-icon svg { width: 18px; height: 18px; }
+
+    .brand-name {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .brand-name em {
+      font-style: normal;
+      color: var(--green);
+    }
+
+    /* ── Card ── */
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      padding: 2.5rem 2rem;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.03) inset,
+        0 24px 48px -12px rgba(0,0,0,0.5);
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .hero h1 {
+      font-size: 1.625rem;
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      line-height: 1.25;
+      margin-bottom: 0.625rem;
+    }
+
+    .hero p {
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+      max-width: 34ch;
+      margin: 0 auto;
+    }
+
+    /* ── Dropzone ── */
+    .dropzone {
+      position: relative;
+      border-radius: var(--radius-md);
+      padding: 2.75rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      transition:
+        border-color 0.3s var(--ease),
+        background 0.3s var(--ease),
+        box-shadow 0.3s var(--ease),
+        transform 0.3s var(--ease);
+    }
+
+    .dropzone::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border: 1px dashed rgba(255, 255, 255, 0.06);
+      border-radius: calc(var(--radius-md) - 4px);
+      pointer-events: none;
+      transition: border-color 0.3s var(--ease);
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--border-hover);
+      background: var(--green-dim);
+      box-shadow: 0 0 40px -8px var(--green-glow);
+      transform: translateY(-1px);
+    }
+
+    .dropzone:hover::before,
+    .dropzone.dragover::before {
+      border-color: rgba(118, 185, 0, 0.2);
+    }
+
+    .dropzone.has-file {
+      border-color: rgba(118, 185, 0, 0.35);
+      background: var(--green-dim);
+    }
+
+    .dropzone.has-file::before {
+      border-style: solid;
+      border-color: rgba(118, 185, 0, 0.15);
+    }
+
+    .icon-ring {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 1.25rem;
+      border-radius: 50%;
+      background: rgba(118, 185, 0, 0.1);
+      border: 1px solid rgba(118, 185, 0, 0.2);
+      display: grid;
+      place-items: center;
+      transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+    }
+
+    .dropzone:hover .icon-ring,
+    .dropzone.dragover .icon-ring {
+      transform: scale(1.06);
+      box-shadow: 0 0 28px var(--green-glow);
+    }
+
+    .icon-ring svg {
+      width: 24px;
+      height: 24px;
+      color: var(--green);
+    }
+
+    .dropzone-title {
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 0.375rem;
+    }
+
+    .dropzone-sub {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .formats {
+      display: flex;
+      justify-content: center;
+      gap: 0.375rem;
+      margin-top: 1rem;
+    }
+
+    .format-tag {
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 0.2rem 0.625rem;
+    }
+
+    .file-chip {
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 1.25rem;
+      padding: 0.5rem 0.875rem;
+      background: rgba(118, 185, 0, 0.08);
+      border: 1px solid rgba(118, 185, 0, 0.2);
+      border-radius: 100px;
+      font-size: 0.8125rem;
+      width: fit-content;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .file-chip.visible { display: flex; }
+
+    .file-chip svg { color: var(--green); flex-shrink: 0; }
+
+    .file-chip span {
+      color: var(--green-soft);
+      font-weight: 500;
+      max-width: 260px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #file-input { display: none; }
+
+    /* ── Actions ── */
+    .actions {
+      display: flex;
+      gap: 0.625rem;
+      margin-top: 1.5rem;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.6875rem 1.25rem;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+      letter-spacing: -0.01em;
+    }
+
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--green);
+      color: #0a0a0a;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--green-soft);
+      box-shadow: 0 4px 20px var(--green-glow);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    /* ── Messages ── */
+    .toast {
+      margin-top: 1.25rem;
+      padding: 1rem 1.125rem;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      display: none;
+      animation: fadeUp 0.35s var(--ease) both;
+    }
+
+    .toast.visible { display: block; }
+
+    .toast.error {
+      background: rgba(240, 113, 120, 0.08);
+      border: 1px solid rgba(240, 113, 120, 0.25);
+      color: var(--error);
+    }
+
+    .toast.success {
+      background: var(--green-dim);
+      border: 1px solid rgba(118, 185, 0, 0.25);
+    }
+
+    .success-header {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      margin-bottom: 0.875rem;
+    }
+
+    .check-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(118, 185, 0, 0.15);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .check-circle svg { color: var(--green); }
+
+    .success-header strong {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .success-header p {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      margin-top: 0.1rem;
+    }
+
+    .link-row {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .link-row input {
+      flex: 1;
+      min-width: 0;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      padding: 0.5625rem 0.75rem;
+      font-size: 0.8125rem;
+      font-family: ui-monospace, "SF Mono", Monaco, monospace;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .link-row input:focus { border-color: rgba(118, 185, 0, 0.4); }
+
+    .copy-btn {
+      background: rgba(118, 185, 0, 0.12);
+      color: var(--green);
+      border: 1px solid rgba(118, 185, 0, 0.25);
+      white-space: nowrap;
+    }
+
+    .copy-btn:hover {
+      background: rgba(118, 185, 0, 0.2);
+    }
+
+    .open-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.75rem;
+      font-size: 0.8125rem;
+      color: var(--green);
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .open-btn:hover { color: var(--green-soft); }
+    .open-btn svg { width: 14px; height: 14px; }
+
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(0, 0, 0, 0.15);
+      border-top-color: #000;
+      border-radius: 50%;
+      animation: spin 0.65s linear infinite;
+      vertical-align: -2px;
+      margin-right: 0.35rem;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Steps ── */
+    .steps {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      margin-top: 2.5rem;
+      padding-top: 0;
+    }
+
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      text-align: center;
+      max-width: 100px;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+    }
+
+    .step-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    footer {
+      margin-top: auto;
+      padding-top: 2.5rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 2rem 1.25rem; }
+      .steps { gap: 1rem; }
+      .step-label { font-size: 0.6875rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <div class="page">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M4 16L12 4L20 16H4Z" fill="#1E1E1E"/>
+          <path d="M8 16L12 10L16 16H8Z" fill="#1E1E1E" opacity="0.55"/>
+        </svg>
+      </div>
+      <span class="brand-name"><em>Markup</em></span>
+    </div>
+
+    <div class="card">
+      <div class="hero">
+        <h1>Share HTML instantly</h1>
+        <p>Upload a file and get a hosted link in seconds — no account required.</p>
+      </div>
+
+      <form id="upload-form">
+        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload HTML file">
+          <div class="icon-ring">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 16V4M12 4L8 8M12 4L16 8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M4 17V18C4 19.1046 4.89543 20 6 20H18C19.1046 20 20 19.1046 20 18V17" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <p class="dropzone-title">Drop file here or click to browse</p>
+          <p class="dropzone-sub">HTML documents only</p>
+          <div class="formats">
+            <span class="format-tag">.html</span>
+            <span class="format-tag">.htm</span>
+          </div>
+          <div class="file-chip" id="file-chip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+            <span id="file-name"></span>
+          </div>
+        </div>
+
+        <input type="file" id="file-input" accept=".html,.htm,text/html" />
+
+        <div class="actions">
+          <button type="button" class="btn-ghost" id="clear-btn" disabled>Clear</button>
+          <button type="submit" class="btn-primary" id="upload-btn" disabled>Upload &amp; publish</button>
+        </div>
+      </form>
+
+      <div class="toast error" id="error-msg" role="alert"></div>
+
+      <div class="toast success" id="success-msg" role="status">
+        <div class="success-header">
+          <div class="check-circle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="20 6 9 17 4 12" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <strong>Published</strong>
+            <p>Your page is live and ready to share.</p>
+          </div>
+        </div>
+        <div class="link-row">
+          <input type="text" id="result-url" readonly />
+          <button type="button" class="copy-btn" id="copy-btn">Copy</button>
+        </div>
+        <button type="button" class="open-btn" id="open-btn">
+          Open in new tab
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+            <polyline points="15 3 21 3 21 9"/>
+            <line x1="10" y1="14" x2="21" y2="3"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="steps" aria-hidden="true">
+        <div class="step">
+          <div class="step-num">1</div>
+          <span class="step-label">Choose file</span>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <span class="step-label">Upload</span>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <span class="step-label">Share link</span>
+        </div>
+      </div>
+    </div>
+
+    <footer>Markup</footer>
+  </div>
+
+  <script>
+    const dropzone   = document.getElementById('dropzone');
+    const fileInput  = document.getElementById('file-input');
+    const fileChip   = document.getElementById('file-chip');
+    const fileNameEl = document.getElementById('file-name');
+    const uploadBtn  = document.getElementById('upload-btn');
+    const clearBtn   = document.getElementById('clear-btn');
+    const uploadForm = document.getElementById('upload-form');
+    const errorMsg   = document.getElementById('error-msg');
+    const successMsg = document.getElementById('success-msg');
+    const resultUrl  = document.getElementById('result-url');
+    const copyBtn    = document.getElementById('copy-btn');
+    const openBtn    = document.getElementById('open-btn');
+
+    let selectedFile = null;
+
+    function hideMessages() {
+      errorMsg.classList.remove('visible');
+      successMsg.classList.remove('visible');
+    }
+
+    function showError(text) {
+      hideMessages();
+      errorMsg.textContent = text;
+      errorMsg.classList.add('visible');
+    }
+
+    function isHtmlFile(file) {
+      const name = file.name.toLowerCase();
+      return name.endsWith('.html') || name.endsWith('.htm') || file.type === 'text/html';
+    }
+
+    function setFile(file) {
+      if (!isHtmlFile(file)) {
+        showError('Please select an HTML file (.html or .htm).');
+        return;
+      }
+      selectedFile = file;
+      fileNameEl.textContent = file.name;
+      fileChip.classList.add('visible');
+      dropzone.classList.add('has-file');
+      uploadBtn.disabled = false;
+      clearBtn.disabled = false;
+      hideMessages();
+    }
+
+    function clearFile() {
+      selectedFile = null;
+      fileInput.value = '';
+      fileChip.classList.remove('visible');
+      dropzone.classList.remove('has-file');
+      uploadBtn.disabled = true;
+      clearBtn.disabled = true;
+      hideMessages();
+    }
+
+    dropzone.addEventListener('click', () => fileInput.click());
+
+    dropzone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files.length > 0) setFile(fileInput.files[0]);
+    });
+
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files.length > 0) setFile(e.dataTransfer.files[0]);
+    });
+
+    clearBtn.addEventListener('click', clearFile);
+
+    uploadForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!selectedFile) return;
+
+      hideMessages();
+      uploadBtn.disabled = true;
+      clearBtn.disabled = true;
+      uploadBtn.innerHTML = '<span class="spinner"></span>Publishing…';
+
+      try {
+        const content = await selectedFile.text();
+        const response = await fetch('/url', {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+          body: content,
+        });
+
+        if (!response.ok) throw new Error(`Server returned ${response.status}`);
+
+        const data = await response.json();
+        if (data.message !== 'success' || !data.id) {
+          throw new Error(data.message || 'Upload failed');
+        }
+
+        const url = `${window.location.origin}/urls/${data.id}`;
+        resultUrl.value = url;
+        successMsg.classList.add('visible');
+        clearFile();
+      } catch (err) {
+        showError(err.message || 'Something went wrong. Please try again.');
+        uploadBtn.disabled = false;
+        clearBtn.disabled = !selectedFile;
+      } finally {
+        uploadBtn.textContent = 'Upload & publish';
+      }
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(resultUrl.value);
+        copyBtn.textContent = 'Copied';
+        setTimeout(() => { copyBtn.textContent = 'Copy'; }, 2000);
+      } catch {
+        resultUrl.select();
+        document.execCommand('copy');
+      }
+    });
+
+    openBtn.addEventListener('click', () => {
+      if (resultUrl.value) window.open(resultUrl.value, '_blank');
+    });
+  </script>
+</body>
+</html>
