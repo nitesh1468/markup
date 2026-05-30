@@ -1,0 +1,27 @@
+services:
+  mongodb:
+    platform: linux/amd64
+    image: mongo:latest
+    container_name: mongodb
+    ports:
+      - 27017:27017
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=password123
+    volumes:
+      - mongo-data:/data/db
+
+  markup:
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: markup
+    ports:
+      - 8080:8080
+    depends_on:
+      mongodb:
+        condition: service_started
+
+volumes:
+  mongo-data:
