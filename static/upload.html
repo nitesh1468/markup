@@ -642,14 +642,14 @@
       hideMessages();
     }
 
-    function clearFile() {
+    function clearFile(hideMsgs = true) {
       selectedFile = null;
       fileInput.value = '';
       fileChip.classList.remove('visible');
       dropzone.classList.remove('has-file');
       uploadBtn.disabled = true;
       clearBtn.disabled = true;
-      hideMessages();
+      if (hideMsgs) hideMessages();
     }
 
     dropzone.addEventListener('click', () => fileInput.click());
@@ -706,8 +706,8 @@
 
         const url = `${window.location.origin}/urls/${data.id}`;
         resultUrl.value = url;
+        clearFile(false);
         successMsg.classList.add('visible');
-        clearFile();
       } catch (err) {
         showError(err.message || 'Something went wrong. Please try again.');
         uploadBtn.disabled = false;
