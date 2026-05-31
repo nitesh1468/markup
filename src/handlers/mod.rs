@@ -53,7 +53,7 @@ impl ConfigHandler {
         ))))
     }
 
-    pub async fn upload_page() -> Html<&'static str> {
+    pub async fn home() -> Html<&'static str> {
         Html(include_str!("../../static/upload.html"))
     }
 
